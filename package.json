@@ -1,0 +1,27 @@
+{
+  "name": "asciikun",
+  "version": "0.1.0",
+  "description": "내 아스키아트를 이름으로 저장하고 터미널에 뿌리는 작은 CLI",
+  "bin": {
+    "asciikun": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "arts",
+    "quotes.txt"
+  ],
+  "scripts": {
+    "test": "node test.js",
+    "prepublishOnly": "node test.js"
+  },
+  "keywords": [
+    "ascii",
+    "ascii-art",
+    "cli",
+    "terminal"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=14"
+  }
+}
