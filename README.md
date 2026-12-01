@@ -36,8 +36,6 @@ No dependencies. Node.js 14 or newer.
 | `asciikun addquote "text"` | Add your own proverb |
 | `asciikun list` | List all arts |
 | `asciikun remove <name>` | Delete an art you added |
-| `asciikun get <id>/<name>` | Download an art from `<id>/asciikun-arts` on GitHub |
-| `asciikun get <id>` | List the arts you can download |
 
 ## Examples
 
@@ -64,18 +62,24 @@ asciikun addquote "七転び八起き。"
 Full-width characters (Japanese, Korean, Chinese) take two columns in the terminal,
 and the speech bubble is sized for that, so the borders line up.
 
-## Get more arts
+## Built-in arts
 
-20 ready-made arts (animals, Japan, food) live in [chromeheartz/asciikun-arts](https://github.com/chromeheartz/asciikun-arts).
+21 arts ship with the package, ready for `asciikun say <name>`:
+
+kun · neko · inu · usagi · kuma · pengin · kaeru · tori · tako · sakana · kitsune · fuji · torii · sakura · daruma · teru · onigiri · ramen · coffee · robot · obake
 
 ```sh
-asciikun get chromeheartz          # list them
-asciikun get chromeheartz/daruma   # download one
 asciikun say daruma
+ ________________
+< 七転び八起き。 >
+ ----------------
+     .-----.
+    / .---. \
+   | ( o o ) |
+   |  '---'  |
+   |   ~~~   |
+    \_______/
 ```
-
-Anyone can share arts the same way: make a public `asciikun-arts` repo with `arts/<name>.txt` files.
-Downloads strip terminal control characters, are capped at 20KB, and never overwrite an existing art unless you pass `--force`.
 
 ## Greet yourself in every new terminal
 

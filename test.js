@@ -16,6 +16,7 @@ run(['add', 'cat'], 'meow\n'); // stdin으로 등록
 assert.strictEqual(run(['cat']), 'meow\n', 'show가 저장 내용을 그대로 내야 함');
 assert(run(['list']).includes('cat'), 'list에 cat 있어야 함');
 assert(run(['list']).includes('kun'), '내장 아트 kun도 보여야 함');
+assert(run(['say', 'daruma']).includes('( o o )'), '내장 아트 daruma로 say 가능');
 run(['remove', 'cat']);
 assert(!run(['list']).includes('cat'), 'remove 후 cat 없어야 함');
 
@@ -45,39 +46,4 @@ for (let i = 0; i < 80; i++) {
   assert(top.length <= 44, '말풍선이 폭 40을 넘으면 안 됨: ' + top.length);
 }
 
-// get: 로컬 서버를 GitHub raw 대신 세워 네트워크 없이 검증
-const http = require('http');
-const { execFile } = require('child_process');
-const files = {
-  '/u/asciikun-arts/main/index.txt': 'neko  猫\n',
-  '/u/asciikun-arts/main/arts/neko.txt': '\x1b[31m=^.^=\x1b[0m\r\n',
-  '/u/asciikun-arts/main/arts/big.txt': 'x'.repeat(30 * 1024),
-};
-const server = http.createServer((req, res) => {
-  const body = files[req.url];
-  res.writeHead(body ? 200 : 404);
-  res.end(body || '');
-});
-const runAsync = (args) =>
-  new Promise((resolve) => {
-    const e = { ...env, ASCIIKUN_ARTS_BASE: `http://127.0.0.1:${server.address().port}` };
-    execFile('node', [cli, ...args], { env: e, encoding: 'utf8' }, (err, stdout) =>
-      resolve({ ok: !err, stdout }));
-  });
-
-server.listen(0, '127.0.0.1', async () => {
-  try {
-    assert.strictEqual((await runAsync(['get', 'u'])).stdout, 'neko  猫\n', '아이디만 주면 목록');
-    assert((await runAsync(['get', 'u/neko'])).ok, 'get 성공');
-    assert.strictEqual(run(['neko']), '[31m=^.^=[0m\n', '제어문자(ESC, CR)는 지우고 저장');
-    assert(!(await runAsync(['get', 'u/neko'])).ok, '이미 있으면 --force 없이 실패');
-    assert((await runAsync(['get', 'u/neko', '--force'])).ok, '--force 면 덮어씀');
-    assert(!(await runAsync(['get', 'u/nope'])).ok, '404 는 실패');
-    assert(!(await runAsync(['get', 'u/big'])).ok, '20KB 초과는 실패');
-    assert(!fs.existsSync(path.join(tmp, 'big.txt')), '실패한 받기는 파일을 남기지 않음');
-    assert(!(await runAsync(['get', 'u/../x'])).ok, '경로 탈출 이름 거부');
-    console.log('ok');
-  } finally {
-    server.close();
-  }
-});
+console.log('ok');

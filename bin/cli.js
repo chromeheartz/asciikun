@@ -9,9 +9,6 @@ const path = require('path');
 const STORE = process.env.ASCIIKUN_DIR || path.join(os.homedir(), '.asciikun');
 // 패키지에 기본 내장된 아트.
 const BUNDLED = path.join(__dirname, '..', 'arts');
-// `get` 이 아트를 받는 곳: <user>/asciikun-arts 저장소의 raw 주소. 테스트에서만 바꿈.
-const ARTS_BASE = process.env.ASCIIKUN_ARTS_BASE || 'https://raw.githubusercontent.com';
-const MAX_ART_BYTES = 20 * 1024;
 // 명언 파일이 아트와 같은 폴더에 있어서 아트 이름으로는 못 씀.
 const RESERVED = 'quotes';
 
@@ -172,65 +169,6 @@ function remove(name) {
   console.error(`삭제됨: ${name}`);
 }
 
-// https.get 사용 (Node 14 지원 위해 fetch 대신). 200 외 응답, 크기 초과, 10초 무응답은 실패.
-function download(url) {
-  return new Promise((resolve, reject) => {
-    const lib = url.startsWith('http:') ? require('http') : require('https');
-    const req = lib.get(url, { timeout: 10000 }, (res) => {
-      if (res.statusCode !== 200) {
-        res.resume();
-        reject(new Error(res.statusCode === 404 ? '찾을 수 없음 (404)' : `HTTP ${res.statusCode}`));
-        return;
-      }
-      const chunks = [];
-      let size = 0;
-      res.on('data', (c) => {
-        size += c.length;
-        if (size > MAX_ART_BYTES) req.destroy(new Error('20KB 초과'));
-        else chunks.push(c);
-      });
-      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    });
-    req.on('timeout', () => req.destroy(new Error('응답 없음 (10초)')));
-    req.on('error', reject);
-  });
-}
-
-// 남이 쓴 텍스트를 터미널에 찍으므로 ESC 등 제어문자는 지운다(줄바꿈·탭만 남김).
-const clean = (s) => s.replace(/\r\n?/g, '\n').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '');
-
-async function get(spec, force) {
-  const m = /^([A-Za-z0-9-]+)(?:\/(.+))?$/.exec(spec || '');
-  if (!m) {
-    console.error('사용법: asciikun get <github아이디>[/<이름>] [--force]');
-    process.exit(1);
-  }
-  const [, user, name] = m;
-  const repo = `${ARTS_BASE}/${user}/asciikun-arts/main`;
-  try {
-    if (!name) {
-      process.stdout.write(clean(await download(`${repo}/index.txt`)));
-      return;
-    }
-    checkName(name);
-    const dest = path.join(STORE, name + '.txt');
-    if (fs.existsSync(dest) && !force) {
-      console.error(`이미 있음: ${name}. 덮어쓰려면 --force`);
-      process.exit(1);
-    }
-    const url = `${repo}/arts/${encodeURIComponent(name)}.txt`;
-    console.error(`받는 중  ${url}`);
-    const data = clean(await download(url));
-    if (!data.trim()) throw new Error('빈 파일');
-    fs.mkdirSync(STORE, { recursive: true });
-    fs.writeFileSync(dest, data);
-    console.error(`저장됨: ${name}  (asciikun say ${name})`);
-  } catch (e) {
-    console.error(`받기 실패: ${e.message}`);
-    process.exit(1);
-  }
-}
-
 function help() {
   console.log(`asciikun: 내 아스키아트를 이름으로 저장하고 터미널에 뿌리는 툴
 
@@ -241,15 +179,12 @@ function help() {
   asciikun addquote "명언"      명언 추가
   asciikun list                아트 목록
   asciikun remove <이름>        내가 등록한 아트 삭제
-  asciikun get <아이디>/<이름>  GitHub <아이디>/asciikun-arts 에서 아트 받기
-  asciikun get <아이디>         받을 수 있는 아트 목록
 
 예시:
   asciikun say
   asciikun say cat
   asciikun add cat myart.txt
   cat myart.txt | asciikun add cat
-  asciikun get chromeheartz/daruma
 `);
 }
 
@@ -274,9 +209,6 @@ switch (cmd) {
     break;
   case 'addquote':
     addquote(rest[0]);
-    break;
-  case 'get':
-    get(rest.find((a) => a !== '--force'), rest.includes('--force'));
     break;
   case 'remove':
   case 'rm':

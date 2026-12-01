@@ -36,8 +36,6 @@ npm install -g asciikun
 | `asciikun addquote "명언"` | 명언 추가 |
 | `asciikun list` | 아트 목록 |
 | `asciikun remove <이름>` | 내가 등록한 아트 삭제 |
-| `asciikun get <아이디>/<이름>` | GitHub `<아이디>/asciikun-arts` 에서 아트 받기 |
-| `asciikun get <아이디>` | 받을 수 있는 아트 목록 |
 
 ## 예시
 
@@ -63,18 +61,24 @@ asciikun addquote "七転び八起き。"
 
 일본어·한글 같은 전각 문자는 터미널에서 2칸을 차지하는데, 말풍선이 그 폭을 계산해서 테두리가 맞는다.
 
-## 아트 받기
+## 내장 아트
 
-동물, 일본, 먹을 것 등 아트 20종이 [chromeheartz/asciikun-arts](https://github.com/chromeheartz/asciikun-arts) 에 있다.
+패키지에 아트 21개가 들어 있어서 설치하자마자 `asciikun say <이름>` 으로 쓸 수 있다.
+
+kun · neko · inu · usagi · kuma · pengin · kaeru · tori · tako · sakana · kitsune · fuji · torii · sakura · daruma · teru · onigiri · ramen · coffee · robot · obake
 
 ```sh
-asciikun get chromeheartz          # 목록 보기
-asciikun get chromeheartz/daruma   # 하나 받기
 asciikun say daruma
+ ________________
+< 七転び八起き。 >
+ ----------------
+     .-----.
+    / .---. \
+   | ( o o ) |
+   |  '---'  |
+   |   ~~~   |
+    \_______/
 ```
-
-누구나 같은 방식으로 공유할 수 있다. `asciikun-arts` 라는 공개 저장소에 `arts/<이름>.txt` 를 두면 된다.
-받은 내용의 터미널 제어문자는 지우고, 20KB 까지만 받으며, 같은 이름이 있으면 `--force` 없이는 덮어쓰지 않는다.
 
 ## 터미널 켤 때 자동으로 띄우기
 
