@@ -27,4 +27,22 @@ let found = false;
 for (let i = 0; i < 50 && !found; i++) found = run(['say']).includes('テスト名言。');
 assert(found, '추가한 명언이 랜덤 출력에 나와야 함');
 
+// addquote 후에도 명언 파일이 아트 목록에 섞이면 안 됨
+assert(!run(['list']).split('\n').includes('quotes'), 'quotes.txt는 아트가 아님');
+
+const fails = (args, input) => {
+  try { run(args, input); return false; } catch { return true; }
+};
+assert(fails(['say', 'ghost']), '없는 아트로 say하면 실패해야 함');
+assert(fails(['add', '../escape'], 'x'), '경로 탈출 이름은 거부');
+assert(!fs.existsSync(path.join(tmp, '..', 'escape.txt')), '밖에 파일이 생기면 안 됨');
+assert(fails(['add', 'x', path.join(tmp, 'nope.txt')]), '없는 파일 add는 실패');
+
+// 띄어쓰기 없는 긴 명언도 말풍선 폭 안에서 줄바꿈
+run(['addquote', 'あ'.repeat(60)]);
+for (let i = 0; i < 80; i++) {
+  const top = run(['say']).split('\n')[0];
+  assert(top.length <= 44, '말풍선이 폭 40을 넘으면 안 됨: ' + top.length);
+}
+
 console.log('ok');

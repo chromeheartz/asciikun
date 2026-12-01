@@ -9,8 +9,25 @@ const path = require('path');
 const STORE = process.env.ASCIIKUN_DIR || path.join(os.homedir(), '.asciikun');
 // 패키지에 기본 내장된 아트.
 const BUNDLED = path.join(__dirname, '..', 'arts');
+// 명언 파일이 아트와 같은 폴더에 있어서 아트 이름으로는 못 씀.
+const RESERVED = 'quotes';
+
+// `asciikun say | head` 처럼 파이프가 먼저 닫혀도 스택트레이스 없이 종료.
+process.stdout.on('error', (e) => {
+  if (e.code === 'EPIPE') process.exit(0);
+  throw e;
+});
+
+// 경로 구분자/점으로 시작하는 이름을 막아 ~/.asciikun 밖에 쓰거나 지우는 걸 방지.
+function checkName(name) {
+  if (!name || !/^[^/\\.][^/\\]*$/.test(name) || name === RESERVED) {
+    console.error(`쓸 수 없는 이름: '${name || ''}' (/, \\, 맨 앞 '.', '${RESERVED}' 불가)`);
+    process.exit(1);
+  }
+}
 
 function artPath(name) {
+  if (name === RESERVED) return null;
   for (const dir of [STORE, BUNDLED]) {
     const p = path.join(dir, name + '.txt');
     if (fs.existsSync(p)) return p;
@@ -23,7 +40,7 @@ function list() {
   for (const dir of [BUNDLED, STORE]) {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
-      if (f.endsWith('.txt')) names.add(f.slice(0, -4));
+      if (f.endsWith('.txt') && f !== RESERVED + '.txt') names.add(f.slice(0, -4));
     }
   }
   return [...names].sort();
@@ -41,6 +58,11 @@ function show(name) {
 function add(name, file) {
   if (!name) {
     console.error('사용법: asciikun add <이름> [파일]   (파일 생략 시 stdin)');
+    process.exit(1);
+  }
+  checkName(name);
+  if (file && !fs.existsSync(file)) {
+    console.error(`파일 없음: ${file}`);
     process.exit(1);
   }
   const data = file ? fs.readFileSync(file, 'utf8') : fs.readFileSync(0, 'utf8');
@@ -69,7 +91,19 @@ const padTo = (s, target) => s + ' '.repeat(target - dw(s));
 
 // cowsay식 말풍선.
 function bubble(text, width = 40) {
-  const words = String(text).split(/\s+/).filter(Boolean);
+  // 띄어쓰기 없는 일본어처럼 한 단어가 폭을 넘으면 글자 단위로 자름.
+  const words = [];
+  for (const w of String(text).split(/\s+/).filter(Boolean)) {
+    let chunk = '';
+    for (const c of w) {
+      if (chunk && dw(chunk) + dw(c) > width) {
+        words.push(chunk);
+        chunk = '';
+      }
+      chunk += c;
+    }
+    words.push(chunk);
+  }
   const lines = [];
   let line = '';
   for (const w of words) {
@@ -106,8 +140,12 @@ function say(name) {
   }
   const q = qs[Math.floor(Math.random() * qs.length)];
   const p = artPath(name || 'kun');
+  if (!p) {
+    console.error(`아트 '${name}' 없음. \`asciikun list\` 로 확인.`);
+    process.exit(1);
+  }
   console.log(bubble(q));
-  if (p) process.stdout.write(fs.readFileSync(p, 'utf8'));
+  process.stdout.write(fs.readFileSync(p, 'utf8'));
 }
 
 function addquote(text) {
@@ -121,6 +159,7 @@ function addquote(text) {
 }
 
 function remove(name) {
+  checkName(name);
   const p = path.join(STORE, name + '.txt');
   if (!fs.existsSync(p)) {
     console.error(`내 아트에 '${name}' 없음.`);
@@ -131,7 +170,7 @@ function remove(name) {
 }
 
 function help() {
-  console.log(`asciikun — 내 아스키아트를 이름으로 저장하고 터미널에 뿌리는 툴
+  console.log(`asciikun: 내 아스키아트를 이름으로 저장하고 터미널에 뿌리는 툴
 
 사용법:
   asciikun say [이름]           랜덤 명언 + 아트 출력 (fortune 느낌)
