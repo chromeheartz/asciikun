@@ -1,6 +1,6 @@
 {
   "name": "asciikun",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Save your ASCII art by name and print it in the terminal with a random Japanese proverb (cowsay + fortune style)",
   "author": "chromeheartz",
   "homepage": "https://github.com/chromeheartz/asciikun#readme",
