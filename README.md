@@ -1,82 +1,94 @@
-# asciikun 🐾
+<div align="center">
 
-내 아스키아트를 이름으로 저장하고, 터미널에 뿌려주는 작은 CLI.
-랜덤 일본어 명언까지 얹어주는 **cowsay + fortune** 느낌.
+# asciikun
 
-(ascii + くん → 아스키군)
+**Save your ASCII art by name. Print it in the terminal with a random Japanese proverb.**
 
-```
- ________________
-< 継続は力なり。 >
- ----------------
-        ___
-      /     \
-     | -   - |
-     |   ω   |    asciikun
-      \  ▽  /
-       \___/
-      /|   |\
-     " |   | "
-       |___|
-```
+Think `cowsay` + `fortune`, but with your own characters.
+<sub>(ascii + くん, "kun", a friendly Japanese suffix)</sub>
 
-## 설치
+[![npm](https://img.shields.io/npm/v/asciikun?color=e8a25c&label=npm)](https://www.npmjs.com/package/asciikun)
+[![node](https://img.shields.io/node/v/asciikun?color=7fb28a)](https://nodejs.org)
+[![license](https://img.shields.io/npm/l/asciikun?color=c9bca9)](LICENSE)
+[![zero deps](https://img.shields.io/badge/dependencies-0-1d1a17)](package.json)
+
+English · [한국어](README.ko.md)
+
+<img src="https://raw.githubusercontent.com/chromeheartz/asciikun/main/docs/demo.png" alt="asciikun say prints a random proverb in a speech bubble above the built-in kun character, and asciikun say neko does the same with a custom cat" width="760">
+
+</div>
+
+## Install
 
 ```sh
 npm install -g asciikun
 ```
 
-## 사용법
+No dependencies. Node.js 14 or newer.
+
+## Usage
+
+| Command | What it does |
+|---|---|
+| `asciikun say [name]` | Random proverb in a speech bubble + art (default: `kun`) |
+| `asciikun <name>` | Print a saved art |
+| `asciikun add <name> [file]` | Save an art (reads stdin when no file is given) |
+| `asciikun addquote "text"` | Add your own proverb |
+| `asciikun list` | List all arts |
+| `asciikun remove <name>` | Delete an art you added |
+
+## Examples
 
 ```sh
-asciikun say [이름]           # 랜덤 명언 + 아트 (fortune 느낌). 이름 생략 시 기본 캐릭터
-asciikun <이름>              # 저장된 아트만 출력
-asciikun add <이름> [파일]    # 아트 등록 (파일 생략 시 stdin에서 읽음)
-asciikun addquote "명언"      # 명언 추가
-asciikun list                # 아트 목록
-asciikun remove <이름>        # 등록한 아트 삭제
-```
-
-## 예시
-
-```sh
-# 랜덤 명언 보기 (여러 번 치면 바뀜)
+# A new proverb every time
 asciikun say
 
-# 내 아스키아트 등록 — 파일로
+# Save your art from a file
 asciikun add neko neko.txt
 
-# 파이프로도 등록 가능
+# ...or from a pipe
 cat neko.txt | asciikun add neko
 
-# 붙여넣기로 등록 (아트 붙여넣고 Ctrl+D)
+# ...or paste it in, then press Ctrl+D
 asciikun add neko
 
-# 등록한 아트로 명언 출력
+# Use your art with a proverb
 asciikun say neko
 
-# 내 명언 추가
+# Add your own proverb
 asciikun addquote "七転び八起き。"
 ```
 
-## 터미널 켤 때 자동으로 띄우기
+Full-width characters (Japanese, Korean, Chinese) take two columns in the terminal,
+and the speech bubble is sized for that, so the borders line up.
 
-셸 시작 파일에 한 줄 넣으면 새 터미널 열 때마다 나와.
+## Greet yourself in every new terminal
+
+Add one line to the end of your shell config:
 
 ```sh
-# ~/.zshrc (또는 ~/.bashrc) 맨 밑에
-asciikun say          # 랜덤 명언 + 기본 캐릭터
-# asciikun say neko   # 특정 아트로 고정하고 싶으면
+# ~/.zshrc or ~/.bashrc
+asciikun say          # random proverb + kun
+# asciikun say neko   # or always use your own art
 ```
 
-## 저장 위치
+## Where things are stored
 
-- 등록한 아트 / 명언 → `~/.asciikun/`
-- 환경변수 `ASCIIKUN_DIR` 로 위치 변경 가능
+- Your arts and proverbs live in `~/.asciikun/`.
+- Set `ASCIIKUN_DIR` to store them somewhere else.
+- The built-in `kun` art and the default proverbs ship with the package and are never modified.
 
-기본 내장 아트(`kun`)와 기본 명언은 패키지에 포함돼 있고, 사용자가 추가한 건
-로컬(`~/.asciikun/`)에만 저장됨.
+## Development
+
+```sh
+git clone https://github.com/chromeheartz/asciikun.git
+cd asciikun
+npm link     # the global `asciikun` now runs your local code
+npm test
+```
+
+Bug reports and ideas are welcome in [Issues](https://github.com/chromeheartz/asciikun/issues).
 
 ## License
 
-MIT
+[MIT](LICENSE)
