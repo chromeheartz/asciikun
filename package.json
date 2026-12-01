@@ -1,7 +1,16 @@
 {
   "name": "asciikun",
-  "version": "0.1.0",
-  "description": "내 아스키아트를 이름으로 저장하고 터미널에 뿌리는 작은 CLI",
+  "version": "0.1.1",
+  "description": "Save your ASCII art by name and print it in the terminal with a random Japanese proverb (cowsay + fortune style)",
+  "author": "chromeheartz",
+  "homepage": "https://github.com/chromeheartz/asciikun#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chromeheartz/asciikun.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chromeheartz/asciikun/issues"
+  },
   "bin": {
     "asciikun": "bin/cli.js"
   },
@@ -18,7 +27,11 @@
     "ascii",
     "ascii-art",
     "cli",
-    "terminal"
+    "terminal",
+    "cowsay",
+    "fortune",
+    "quotes",
+    "japanese"
   ],
   "license": "MIT",
   "engines": {
